@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">Llista de la compra</string>
+    <string name="cerca_productes">Cerca productes</string>
+    <string name="nom_o_marca">Nom o marca</string>
+    <string name="cerca_en_curs">Cercant…</string>
+    <string name="error_cerca">No s’ha pogut fer la cerca. Torna-ho a provar.</string>
+    <string name="cap_resultat">No s’ha trobat cap producte.</string>
+    <string name="font_cataleg">Dades d’Open Food Facts (ODbL)</string>
+    <string name="cerca">Cerca</string>
+    <string name="afegir_resultat">Afegir</string>
+    <string name="tanca_cerca">Tanca</string>
+    <string name="amaga_comprats">Amaga els comprats</string>
+    <string name="mostra_comprats">Mostra els comprats</string>
 </resources>

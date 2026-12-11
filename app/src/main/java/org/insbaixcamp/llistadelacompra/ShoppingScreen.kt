@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import java.util.UUID
@@ -200,6 +201,23 @@ fun ShoppingScreen(modifier: Modifier = Modifier, userEmail: String, listId: Str
     val llistaProductes = remember { mutableStateListOf<Producte>() }
     val llistaCategories = remember { mutableStateListOf<Categoria>() }
     var nouProducteText by remember { mutableStateOf("") }
+    var cercaOberta by remember(listId) { mutableStateOf(false) }
+    var amagaComprats by remember(listId) { mutableStateOf(false) }
+
+    fun afegirProducte(nom: String, marca: String = "") {
+        val nomNet = nom.trim()
+        if (nomNet.isEmpty()) return
+
+        val nomComplet = if (marca.isBlank() || nomNet.contains(marca, ignoreCase = true)) {
+            nomNet
+        } else {
+            "$nomNet ($marca)"
+        }
+        val categoria = autoCategories[nomNet.lowercase()] ?: CATEGORIA_PER_DEFECTE
+        val producte = Producte(nom = nomComplet, categoria = categoria)
+        productesRef.document(producte.id).set(producte)
+        nouProducteText = ""
+    }
 
     // Diàlegs oberts: nova categoria, categoria que s'edita (pel nom) i producte que s'edita
     var novaCategoria by remember { mutableStateOf(false) }
@@ -289,25 +307,21 @@ fun ShoppingScreen(modifier: Modifier = Modifier, userEmail: String, listId: Str
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Button(
-                onClick = {
-                    if (nouProducteText.isNotBlank()) {
-                        val cat = autoCategories[nouProducteText.lowercase().trim()] ?: CATEGORIA_PER_DEFECTE
-                        val nouProducte = Producte(nom = nouProducteText.trim(), categoria = cat)
-
-                        // SUBIR NUEVO PRODUCTO A FIREBASE
-                        productesRef.document(nouProducte.id).set(nouProducte)
-
-                        nouProducteText = ""
-                    }
-                }
-            ) {
+            Button(onClick = { afegirProducte(nouProducteText) }) {
                 Text("Afegir")
             }
         }
 
-        TextButton(onClick = { novaCategoria = true }) {
-            Text("+ Categoria")
+        FlowRow {
+            TextButton(onClick = { novaCategoria = true }) {
+                Text("+ Categoria")
+            }
+            TextButton(onClick = { cercaOberta = true }) {
+                Text(stringResource(R.string.cerca_productes))
+            }
+            TextButton(onClick = { amagaComprats = !amagaComprats }) {
+                Text(stringResource(if (amagaComprats) R.string.mostra_comprats else R.string.amaga_comprats))
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -317,7 +331,9 @@ fun ShoppingScreen(modifier: Modifier = Modifier, userEmail: String, listId: Str
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            val productesAgrupats = llistaProductes.groupBy { it.categoria }
+            val productesAgrupats = llistaProductes
+                .filterNot { amagaComprats && it.completat }
+                .groupBy { it.categoria }
 
             nomsCategories.forEach { categoria ->
                 val productes = productesAgrupats[categoria].orEmpty()
@@ -361,6 +377,17 @@ fun ShoppingScreen(modifier: Modifier = Modifier, userEmail: String, listId: Str
                 }
             }
         }
+    }
+
+    if (cercaOberta) {
+        CercaProductesDialog(
+            cercaInicial = nouProducteText,
+            onDismiss = { cercaOberta = false },
+            onSelect = { producte ->
+                afegirProducte(producte.nom, producte.marca)
+                cercaOberta = false
+            }
+        )
     }
 
     if (novaCategoria) {
