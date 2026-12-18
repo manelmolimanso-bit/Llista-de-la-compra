@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "445154804528-34ochf3gcclm5hm2kmegrqh26347je60.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.insbaixcamp.llistadelacompra",
+            "certificate_hash": "b5c9a06f451b90494fe69df077ba1dbec61f2a38"
+          }
+        },
+        {
           "client_id": "445154804528-jcms3madtsm2rg6qahpthe29jg2qu69d.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
